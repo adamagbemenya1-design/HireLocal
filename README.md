@@ -66,6 +66,32 @@ calls, and the top-level keys it reads:
 A `user` is read as `{ id, role, full_name, phone, headline, ... }` where `role` is `"employer"` or
 `"seeker"` — the app routes employers to `/dashboard` and seekers to `/find-work`.
 
+## Deploying
+
+`npm run build` produces a static site in `dist/` — no server code, no build secrets baked in
+beyond `VITE_API_URL`. Upload that folder to any static host.
+
+Two things must be true wherever it lands:
+
+1. **Every path must serve `index.html`.** `/dashboard`, `/find-work` and `/jobs/42` are
+   client-side routes: refresh one without a fallback rule and the host answers 404.
+   `public/_redirects` (`/*  /index.html  200`) covers Netlify and Cloudflare Pages and is
+   copied into `dist/` by the build. On Vercel, add `vercel.json` with
+   `{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}`; on a host with no
+   rewrites at all, the equivalent setting must be found before the app is usable.
+2. **`VITE_API_URL` is baked in at build time** when the API lives on another origin:
+   `VITE_API_URL=https://api.example.com npm run build`. Changing it needs a rebuild, not just
+   re-uploading files.
+
+Assets are referenced from the domain root (`/hired-hero.jpg`), so deploy at a root domain, not
+in a subfolder like `username.github.io/hirelocal/` — or set Vite's `base` and rebuild.
+
+**The one real trap is auth across origins.** The API's session is an `httpOnly` cookie named
+`session` set with `SameSite=Lax`. A build on `app.example.com` calling an API on
+`api.example.com` will not have that cookie sent, so every page behaves as signed out. Either
+serve the build from the same origin as the API, or change the cookie to `SameSite=None; Secure`
+on the backend and allow the frontend origin in CORS with credentials.
+
 ## Project structure
 
 ```

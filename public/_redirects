@@ -1,0 +1,3 @@
+# SPA fallback for Netlify and Cloudflare Pages: every path serves the app,
+# and React Router decides what to draw. Copied into dist/ by `vite build`.
+/*  /index.html  200
